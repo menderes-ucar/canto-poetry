@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "563011307267",
+    "project_id": "canto-e4135",
+    "storage_bucket": "canto-e4135.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:563011307267:android:af5575e2c04cf030f14b36",
+        "android_client_info": {
+          "package_name": "com.example.canto"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC4oefcMC0hDr1ajl5blRct39aUzBpNNJI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:563011307267:android:f662b531448c3393f14b36",
+        "android_client_info": {
+          "package_name": "com.mndrs.canto"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC4oefcMC0hDr1ajl5blRct39aUzBpNNJI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,61 @@
+﻿# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+*.iml
+
+# IDE
+.idea/
+.vscode/
+
+# Flutter generated files
+android/local.properties
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/ephemeral/
+ios/Pods/
+ios/.symlinks/
+ios/Runner/GeneratedPluginRegistrant.*
+
+# Android generated files
+android/.gradle/
+android/app/build/
+
+# iOS generated files
+ios/build/
+DerivedData/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Private signing keys and certificates
+*.p8
+*.p12
+*.mobileprovision
+*.jks
+*.keystore
+key.properties
+
+# Firebase Admin credentials
+*-firebase-adminsdk-*.json
+serviceAccountKey*.json
+service-account*.json
+firebase-admin*.json
+
+# Firebase Functions generated files
+firebase/functions/node_modules/
+firebase/functions/lib/
+
+# Logs
+*.log
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Local archives / backups
+lib.zip

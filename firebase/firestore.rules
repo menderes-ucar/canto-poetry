@@ -1,0 +1,167 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Yardımcılar ----------
+    function signedIn() { return request.auth != null; }
+    function isAdmin()  { return signedIn() && request.auth.token.admin == true; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function notBanned() {
+      return signedIn() &&
+        !get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isBanned;
+    }
+    // Sohbetteki karşı tarafın uid'si
+    function otherParticipant(cid) {
+      let p = get(/databases/$(database)/documents/conversations/$(cid)).data.participants;
+      return p[0] == request.auth.uid ? p[1] : p[0];
+    }
+    // Karşı taraf beni engellediyse mesaj yazamam
+    function notBlockedBy(other) {
+      return !exists(/databases/$(database)/documents/users/$(other)/blocks/$(request.auth.uid));
+    }
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+    function cleanText(s, max) {
+      return s is string && s.trim().size() > 0 && s.size() <= max;
+    }
+
+    // ---------- Kullanıcılar ----------
+    match /users/{uid} {
+      // Herkese açık alanlar (takma ad, bio, sayaçlar). Gizli bilgi alt koleksiyondadır.
+      allow read: if signedIn();
+
+      allow create: if isSelf(uid)
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.matches('^[A-Za-z0-9_]{3,20}$')
+        && request.resource.data.nicknameLower == request.resource.data.nickname.lower()
+        && request.resource.data.isBanned == false
+        && request.resource.data.poemCount == 0
+        && request.resource.data.totalLikes == 0;
+
+      // Kullanıcı yalnızca bio, dil ve bildirim tercihini ve son aktifliğini değiştirebilir.
+      allow update: if isSelf(uid)
+        && onlyChanges(['bio', 'lang', 'notificationsEnabled', 'lastActiveAt'])
+        && (!('bio' in request.resource.data) || request.resource.data.bio.size() <= 160);
+
+      allow delete: if false; // hesap silme Cloud Function ile
+
+      match /private/{doc} {
+        allow read: if isSelf(uid) || isAdmin();
+        allow create, update: if isSelf(uid);
+        allow delete: if false;
+      }
+
+      // Engelleme: users/{engelleyen}/blocks/{engellenen}
+      match /blocks/{target} {
+        // Engelleyen kendi listesini okur; engellenen yalnızca KENDİ belgesini tek tek okuyabilir.
+        allow list: if isSelf(uid);
+        allow get: if isSelf(uid) || isSelf(target);
+        allow create, delete: if isSelf(uid) && target != uid;
+        allow update: if false;
+      }
+
+      match /tokens/{token} {
+        allow read: if false;
+        allow create, update, delete: if isSelf(uid);
+      }
+
+      match /notifications/{id} {
+        allow read: if isSelf(uid);
+        allow update: if isSelf(uid) && onlyChanges(['read']);
+        allow create, delete: if false; // sadece sunucu yazar
+      }
+    }
+
+    // Takma ad benzersizliği: nicknames/{küçükHarf} → {uid}
+    match /nicknames/{nick} {
+      // Kayıt işlemi "bu ad alınmış mı" diye tek belge okur; listeleme kapalı.
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && nick.matches('^[a-z0-9_]{3,20}$');
+      allow update, delete: if false;
+    }
+
+    // ---------- Şiirler ----------
+    match /poems/{poemId} {
+      allow read: if signedIn();
+
+      allow create: if notBanned()
+        && request.resource.data.authorId == request.auth.uid
+        && cleanText(request.resource.data.title, 80)
+        && cleanText(request.resource.data.content, 3000)
+        && request.resource.data.topic is string
+        && request.resource.data.language is string
+        && request.resource.data.likesCount == 0
+        && request.resource.data.dislikesCount == 0
+        && request.resource.data.commentsCount == 0
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if signedIn() && (resource.data.authorId == request.auth.uid || isAdmin());
+
+      match /reactions/{uid} {
+        allow read: if isSelf(uid);
+        allow create, update: if notBanned() && isSelf(uid)
+          && request.resource.data.value in [1, -1];
+        allow delete: if isSelf(uid);
+      }
+
+      match /comments/{commentId} {
+        allow read: if signedIn();
+        allow create: if notBanned()
+          && request.resource.data.authorId == request.auth.uid
+          && cleanText(request.resource.data.text, 500)
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if signedIn() && (resource.data.authorId == request.auth.uid || isAdmin());
+      }
+    }
+
+    // ---------- Sohbetler ----------
+    match /conversations/{cid} {
+      // resource == null: sohbet henüz yoksa var mı diye bakmaya izin ver.
+      allow read: if signedIn()
+        && (resource == null || request.auth.uid in resource.data.participants);
+
+      allow create: if notBanned()
+        && request.auth.uid in request.resource.data.participants
+        && request.resource.data.participants.size() == 2
+        && request.resource.data.participants[0] in cid.split('_')
+        && request.resource.data.participants[1] in cid.split('_')
+        && request.resource.data.participants[0] != request.resource.data.participants[1];
+
+      // İstemci yalnızca kendi okunmamış sayacını sıfırlayabilir.
+      allow update: if signedIn() && request.auth.uid in resource.data.participants
+        && onlyChanges(['unread'])
+        && request.resource.data.unread[request.auth.uid] == 0;
+
+      allow delete: if false;
+
+      match /messages/{mid} {
+        allow read: if signedIn() &&
+          request.auth.uid in get(/databases/$(database)/documents/conversations/$(cid)).data.participants;
+        allow create: if notBanned()
+          && request.resource.data.senderId == request.auth.uid
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(cid)).data.participants
+          && notBlockedBy(otherParticipant(cid))
+          && cleanText(request.resource.data.text, 1000)
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    // ---------- Şikayetler ----------
+    match /reports/{rid} {
+      allow create: if notBanned()
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.status == 'open';
+      allow read: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+  }
+}
