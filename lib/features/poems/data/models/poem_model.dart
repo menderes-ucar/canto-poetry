@@ -16,6 +16,7 @@ class PoemModel extends Poem {
     required super.dislikesCount,
     required super.commentsCount,
     required super.createdAt,
+    super.images,
   });
 
   factory PoemModel.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -32,16 +33,22 @@ class PoemModel extends Poem {
       dislikesCount: (m['dislikesCount'] as num?)?.toInt() ?? 0,
       commentsCount: (m['commentsCount'] as num?)?.toInt() ?? 0,
       createdAt: tsToDate(m['createdAt']),
+      images: (m['images'] as List?)?.whereType<String>().toList() ?? const [],
     );
   }
 
-  static Map<String, dynamic> toCreateMap(NewPoem d) => {
+  static Map<String, dynamic> toCreateMap(
+    NewPoem d, {
+    List<String> images = const [],
+  }) =>
+      {
         'authorId': d.authorId,
         'authorNickname': d.authorNickname,
         'title': d.title.trim(),
         'content': d.content.trim(),
         'topic': d.topic,
         'language': d.language,
+        'images': images,
         'likesCount': 0,
         'dislikesCount': 0,
         'commentsCount': 0,

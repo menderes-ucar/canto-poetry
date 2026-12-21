@@ -87,7 +87,10 @@ class _FeedViewState extends State<_FeedView> {
                           child: ListView.builder(
                             controller: _scroll,
                             physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.only(top: 8, bottom: 110),
+                            padding: EdgeInsets.only(
+                              top: 8,
+                              bottom: MediaQuery.paddingOf(context).bottom + 96,
+                            ),
                             itemCount: state.poems.length + (state.loadingMore ? 1 : 0),
                             itemBuilder: (context, i) {
                               if (i >= state.poems.length) {
@@ -114,7 +117,8 @@ class _FeedViewState extends State<_FeedView> {
           ),
           Positioned(
             right: 20,
-            bottom: 112,
+            // Alt menünün yüksekliği cihaza göre değişir; her zaman üstünde dur.
+            bottom: MediaQuery.paddingOf(context).bottom + 16,
             child: _WriteButton(
               onPressed: () async {
                 final created = await context.push<bool>('/write');

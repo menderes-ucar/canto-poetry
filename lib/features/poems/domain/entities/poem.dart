@@ -13,6 +13,7 @@ class Poem extends Equatable {
     required this.dislikesCount,
     required this.commentsCount,
     required this.createdAt,
+    this.images = const [],
   });
 
   final String id;
@@ -27,6 +28,9 @@ class Poem extends Equatable {
   final int commentsCount;
   final DateTime createdAt;
 
+  /// Şiire eklenen görsellerin indirme adresleri.
+  final List<String> images;
+
   @override
   List<Object?> get props => [
         id,
@@ -40,6 +44,7 @@ class Poem extends Equatable {
         dislikesCount,
         commentsCount,
         createdAt,
+        images,
       ];
 }
 
@@ -52,6 +57,7 @@ class NewPoem {
     required this.content,
     required this.topic,
     required this.language,
+    this.imagePaths = const [],
   });
 
   final String authorId;
@@ -60,6 +66,9 @@ class NewPoem {
   final String content;
   final String topic;
   final String language;
+
+  /// Cihazdan seçilen görsellerin dosya yolları.
+  final List<String> imagePaths;
 }
 
 enum PoemSort { newest, top }

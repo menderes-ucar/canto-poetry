@@ -19,6 +19,7 @@ class AppConfig {
   static const topLimit = 25;
   static const poemTitleMax = 80;
   static const poemContentMax = 3000;
+  static const int poemImagesMax = 6;
   static const commentMax = 500;
   static const messageMax = 1000;
   static const bioMax = 160;

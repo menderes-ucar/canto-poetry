@@ -113,11 +113,20 @@ class _ShareCard extends StatelessWidget {
                 fontWeight: FontWeight.w900,
               ),
             ),
-            const SizedBox(height: 14),
-            Text(
-              poem.content,
-              style: TextStyle(color: p.text, fontSize: 16, height: 1.6),
-            ),
+            if (poem.content.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              Text(
+                poem.content,
+                style: TextStyle(color: p.text, fontSize: 16, height: 1.6),
+              ),
+            ],
+            for (final url in poem.images) ...[
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(url, fit: BoxFit.fitWidth, width: double.infinity),
+              ),
+            ],
             const SizedBox(height: 20),
             Row(
               children: [

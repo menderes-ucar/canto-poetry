@@ -92,7 +92,14 @@ service cloud.firestore {
       allow create: if notBanned()
         && request.resource.data.authorId == request.auth.uid
         && cleanText(request.resource.data.title, 80)
-        && cleanText(request.resource.data.content, 3000)
+        && request.resource.data.content is string
+        && request.resource.data.content.size() <= 3000
+        && request.resource.data.get('images', []) is list
+        && request.resource.data.get('images', []).size() <= 6
+        && request.resource.data.get('images', []).join(' ')
+             .matches('^(https://firebasestorage[.]googleapis[.]com/[^ ]+ ?)*$')
+        && (request.resource.data.content.trim().size() > 0
+            || request.resource.data.get('images', []).size() > 0)
         && request.resource.data.topic is string
         && request.resource.data.language is string
         && request.resource.data.likesCount == 0

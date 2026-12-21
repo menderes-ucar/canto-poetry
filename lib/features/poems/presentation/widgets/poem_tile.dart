@@ -34,6 +34,7 @@ class PoemTile extends StatelessWidget {
         rank: rank,
         colorIndex: colorIndex,
         maxLines: maxLines,
+        showAllImages: !openDetail,
         onOpen: () {
           if (openDetail) context.push('/poem/${poem.id}');
         },

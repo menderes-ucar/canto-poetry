@@ -2,6 +2,7 @@ import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
 import { getMessaging } from "firebase-admin/messaging";
+import { getStorage } from "firebase-admin/storage";
 import { setGlobalOptions } from "firebase-functions/v2";
 import {
   onDocumentCreated,
@@ -59,6 +60,10 @@ export const onPoemDeleted = onDocumentDeleted("poems/{poemId}", async (event) =
   }
   // Alt koleksiyonlar (yorumlar, tepkiler) kendiliğinden silinmez.
   await db.recursiveDelete(db.collection("poems").doc(event.params.poemId));
+  // Şiire ait görseller.
+  await getStorage()
+    .bucket()
+    .deleteFiles({ prefix: `poems/${authorId}/${event.params.poemId}/` });
 });
 
 // ---------------------------------------------------------------------------

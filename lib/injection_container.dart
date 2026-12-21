@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -56,6 +57,7 @@ Future<void> initDependencies() async {
     ..registerSingleton<SharedPreferences>(prefs)
     ..registerLazySingleton(() => FirebaseAuth.instance)
     ..registerLazySingleton(() => FirebaseFirestore.instance)
+    ..registerLazySingleton(() => FirebaseStorage.instance)
     ..registerLazySingleton(() => FirebaseMessaging.instance)
     ..registerLazySingleton(
       () => FirebaseFunctions.instanceFor(region: AppConfig.functionsRegion),
@@ -75,7 +77,7 @@ Future<void> initDependencies() async {
       () => SettingsRepositoryImpl(sl(), sl(), sl(), sl()),
     )
     ..registerLazySingleton<PoemRepository>(
-      () => PoemRepositoryImpl(PoemRemoteDataSource(sl(), sl())),
+      () => PoemRepositoryImpl(PoemRemoteDataSource(sl(), sl(), sl())),
     )
     ..registerLazySingleton<CommentRepository>(() => CommentRepositoryImpl(sl()))
     ..registerLazySingleton<ProfileRepository>(() => ProfileRepositoryImpl(sl(), sl()))

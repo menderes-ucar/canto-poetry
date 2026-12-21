@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/error/failures.dart';
@@ -7,10 +10,11 @@ import '../../domain/entities/poem.dart';
 import '../models/poem_model.dart';
 
 class PoemRemoteDataSource {
-  PoemRemoteDataSource(this._db, this._auth);
+  PoemRemoteDataSource(this._db, this._auth, this._storage);
 
   final FirebaseFirestore _db;
   final FirebaseAuth _auth;
+  final FirebaseStorage _storage;
 
   CollectionReference<Map<String, dynamic>> get _poems => _db.collection('poems');
 
@@ -59,7 +63,32 @@ class PoemRemoteDataSource {
   }
 
   Future<PoemModel> createPoem(NewPoem draft) async {
-    final ref = await _poems.add(PoemModel.toCreateMap(draft));
+    final ref = _poems.doc();
+    final uploaded = <Reference>[];
+    try {
+      final urls = <String>[];
+      final paths = draft.imagePaths.take(AppConfig.poemImagesMax).toList();
+      for (var i = 0; i < paths.length; i++) {
+        final png = paths[i].toLowerCase().endsWith('.png');
+        final file = _storage
+            .ref('poems/$_uid/${ref.id}/$i.${png ? 'png' : 'jpg'}');
+        await file.putFile(
+          File(paths[i]),
+          SettableMetadata(contentType: png ? 'image/png' : 'image/jpeg'),
+        );
+        uploaded.add(file);
+        urls.add(await file.getDownloadURL());
+      }
+      await ref.set(PoemModel.toCreateMap(draft, images: urls));
+    } catch (_) {
+      // Yarım kalan yüklemeleri temizle.
+      for (final file in uploaded) {
+        try {
+          await file.delete();
+        } catch (_) {}
+      }
+      rethrow;
+    }
     return PoemModel.fromDoc(await ref.get());
   }
 

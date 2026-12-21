@@ -10,6 +10,7 @@ import '../../../../core/widgets/avatar.dart';
 import '../../../../core/widgets/flat_card.dart';
 import '../../domain/entities/poem.dart';
 import '../cubit/reaction_cubit.dart';
+import 'poem_images.dart';
 
 class PoemCard extends StatelessWidget {
   const PoemCard({
@@ -20,6 +21,7 @@ class PoemCard extends StatelessWidget {
     this.rank,
     this.maxLines = 6,
     this.colorIndex = 0,
+    this.showAllImages = false,
   });
 
   final Poem poem;
@@ -28,6 +30,7 @@ class PoemCard extends StatelessWidget {
   final int? rank;
   final int maxLines;
   final int colorIndex;
+  final bool showAllImages;
 
   @override
   Widget build(BuildContext context) {
@@ -88,13 +91,21 @@ class PoemCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
           ),
-          const SizedBox(height: 8),
-          Text(
-            poem.content,
-            maxLines: maxLines,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 15, height: 1.5, color: p.text.o(0.85)),
-          ),
+          if (poem.content.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              poem.content,
+              maxLines: maxLines,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 15, height: 1.5, color: p.text.o(0.85)),
+            ),
+          ],
+          if (poem.images.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            showAllImages
+                ? PoemImageList(images: poem.images)
+                : PoemImagePreview(images: poem.images),
+          ],
           const SizedBox(height: 14),
           Row(
             children: [
