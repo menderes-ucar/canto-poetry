@@ -53,10 +53,10 @@
 
           echo "Firebase configuration and Bundle ID checks passed."
 
-      - name: Disable Swift Package Manager
+      - name: Enable Swift Package Manager
         script: |
           set -e
-          flutter config --no-enable-swift-package-manager
+          script: flutter config --enable-swift-package-manager
 
       - name: Install Flutter dependencies
         script: |
