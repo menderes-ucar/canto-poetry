@@ -1,7 +1,7 @@
-name: siirhane
-description: Şiir paylaşım ve sosyal ağ uygulaması.
+﻿name: siirhane
+description: Åiir paylaÅŸÄ±m ve sosyal aÄŸ uygulamasÄ±.
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
