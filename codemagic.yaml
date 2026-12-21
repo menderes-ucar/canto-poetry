@@ -1,4 +1,5 @@
-﻿workflows:
+﻿
+workflows:
   ios-release:
     name: Canto iOS Release
     max_build_duration: 120
@@ -55,12 +56,12 @@
 
       - name: Enable Swift Package Manager
         script: |
-          set -e
-          script: flutter config --enable-swift-package-manager
+          set -euo pipefail
+          flutter config --enable-swift-package-manager
 
       - name: Install Flutter dependencies
         script: |
-          set -e
+          set -euo pipefail
           flutter pub get
 
       - name: Install CocoaPods dependencies
@@ -138,5 +139,3 @@
         auth: integration
         submit_to_testflight: true
         submit_to_app_store: false
-
-
