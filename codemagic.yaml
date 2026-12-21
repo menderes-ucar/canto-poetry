@@ -52,7 +52,7 @@
               exit 1
             fi
             
-            echo "Firebase configuration and Bundle ID checks passed."
+            echo "Configuration checks passed."
 
         - name: Enable Swift Package Manager
           script: |
@@ -92,14 +92,17 @@
             set -euo pipefail
             xcode-project use-profiles
 
-        - name: Set automatic build number
+        - name: Verify automatic build number
           script: |
             set -euo pipefail
             
             if [ -z "${PROJECT_BUILD_NUMBER:-}" ]; then
-              echo "ERROR: Codemagic PROJECT_BUILD_NUMBER is missing."
+              echo "ERROR: PROJECT_BUILD_NUMBER is missing."
               exit 1
             fi
+            
+            echo "Canto version:"
+            grep '^version:' pubspec.yaml
             
             echo "Codemagic build number: $PROJECT_BUILD_NUMBER"
 
@@ -109,23 +112,38 @@
             
             flutter build ipa \
               --release \
-              --build-number="$PROJECT_BUILD_NUMBER"
+              --build-number="$PROJECT_BUILD_NUMBER" \
+              --export-options-plist="$HOME/export_options.plist"
             
-            echo "IPA build completed."
+            echo "IPA build command completed."
+            
+            find "$CM_BUILD_DIR/build/ios" \
+              -type f \
+              -name "*.ipa" \
+              -print
 
         - name: Verify IPA artifact
           script: |
             set -euo pipefail
             
-            IPA_COUNT=$(find build/ios/ipa -maxdepth 1 -name "*.ipa" | wc -l | tr -d ' ')
+            echo "Searching for IPA artifact..."
             
-            if [ "$IPA_COUNT" -lt 1 ]; then
-              echo "ERROR: No IPA artifact was generated."
+            IPA_PATH=$(find "$CM_BUILD_DIR/build/ios" \
+              -type f \
+              -name "*.ipa" \
+              -print -quit)
+            
+            if [ -z "$IPA_PATH" ]; then
+              echo "ERROR: IPA was not generated."
+              echo "Available iOS build files:"
+              find "$CM_BUILD_DIR/build/ios" \
+                -maxdepth 5 \
+                -type f 2>/dev/null || true
               exit 1
             fi
             
-            echo "Generated IPA files:"
-            find build/ios/ipa -maxdepth 1 -name "*.ipa" -print
+            echo "IPA successfully generated:"
+            ls -lh "$IPA_PATH"
 
       artifacts:
         - build/ios/ipa/*.ipa
