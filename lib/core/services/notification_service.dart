@@ -109,7 +109,7 @@ class NotificationService {
 
     final initial = await _messaging.getInitialMessage();
     if (initial != null) {
-      _pendingTap = Map<String, dynamic>.from(initial.data);
+      _handleTap(Map<String, dynamic>.from(initial.data));
     }
   }
 
