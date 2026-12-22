@@ -32,7 +32,7 @@ async function userLang(uid: string): Promise<string> {
 // Şiirler
 // ---------------------------------------------------------------------------
 
-export const onPoemCreated = onDocumentCreated("poems/{poemId}", async (event) => {
+export const onPoemCreatedFirestore = onDocumentCreated("poems/{poemId}", async (event) => {
   const authorId = event.data?.get("authorId") as string | undefined;
   if (!authorId) return;
 
@@ -45,7 +45,7 @@ export const onPoemCreated = onDocumentCreated("poems/{poemId}", async (event) =
   }
 });
 
-export const onPoemDeleted = onDocumentDeleted("poems/{poemId}", async (event) => {
+export const onPoemDeletedFirestore = onDocumentDeleted("poems/{poemId}", async (event) => {
   const data = event.data?.data();
   if (!data) return;
   const authorId = data.authorId as string;
@@ -70,7 +70,7 @@ export const onPoemDeleted = onDocumentDeleted("poems/{poemId}", async (event) =
 // Beğeni / beğenmeme
 // ---------------------------------------------------------------------------
 
-export const onReactionWritten = onDocumentWritten(
+export const onReactionWrittenFirestore = onDocumentWritten(
   "poems/{poemId}/reactions/{uid}",
   async (event) => {
     const before = (event.data?.before.get("value") as number | undefined) ?? 0;
@@ -126,7 +126,7 @@ export const onReactionWritten = onDocumentWritten(
 // Yorumlar
 // ---------------------------------------------------------------------------
 
-export const onCommentCreated = onDocumentCreated(
+export const onCommentCreatedFirestore = onDocumentCreated(
   "poems/{poemId}/comments/{commentId}",
   async (event) => {
     const poemRef = db.collection("poems").doc(event.params.poemId);
@@ -160,7 +160,7 @@ export const onCommentCreated = onDocumentCreated(
   },
 );
 
-export const onCommentDeleted = onDocumentDeleted(
+export const onCommentDeletedFirestore = onDocumentDeleted(
   "poems/{poemId}/comments/{commentId}",
   async (event) => {
     const poemRef = db.collection("poems").doc(event.params.poemId);
@@ -173,7 +173,7 @@ export const onCommentDeleted = onDocumentDeleted(
 // Mesajlaşma
 // ---------------------------------------------------------------------------
 
-export const onMessageCreated = onDocumentCreated(
+export const onMessageCreatedFirestore = onDocumentCreated(
   "conversations/{cid}/messages/{mid}",
   async (event) => {
     const senderId = event.data?.get("senderId") as string;

@@ -239,7 +239,7 @@ class _WritePoemPageState extends State<WritePoemPage> {
               Text(context.tr('poem_topic'), style: const TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                initialValue: _topic,
+                value: _topic,
                 isExpanded: true,
                 menuMaxHeight: 360,
                 borderRadius: BorderRadius.circular(16),
