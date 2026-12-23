@@ -7,7 +7,7 @@ class AppConfig {
   static const appName = 'Canto';
   static const supportEmail = 'turqdevstudiosllc@gmail.com';
   static const privacyUrl = 'https://docs.google.com/document/d/1qXWmTkFS-fB0oThtJyqSHChe0rIG2QltSzDOpcJMG_U/edit?usp=sharing';
-  static const termsUrl = 'https://example.com/terms';
+  static const termsUrl = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
   /// Cloud Functions bölgesi. functions/src/index.ts içindeki REGION ile aynı olmalı.
   static const functionsRegion = 'europe-west1';
