@@ -5,8 +5,8 @@ class AppConfig {
 
   // TODO(release): Gerçek ad, e-posta ve bağlantılarla değiştirin.
   static const appName = 'Canto';
-  static const supportEmail = 'destek@example.com';
-  static const privacyUrl = 'https://example.com/privacy';
+  static const supportEmail = 'turqdevstudiosllc@gmail.com';
+  static const privacyUrl = 'https://docs.google.com/document/d/1qXWmTkFS-fB0oThtJyqSHChe0rIG2QltSzDOpcJMG_U/edit?usp=sharing';
   static const termsUrl = 'https://example.com/terms';
 
   /// Cloud Functions bölgesi. functions/src/index.ts içindeki REGION ile aynı olmalı.
