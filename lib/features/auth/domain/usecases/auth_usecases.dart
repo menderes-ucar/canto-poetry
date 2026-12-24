@@ -83,12 +83,12 @@ class SendPasswordReset implements UseCase<Unit, String> {
   Future<Result<Unit>> call(String email) => _repo.sendPasswordReset(email);
 }
 
-class DeleteAccount implements UseCase<Unit, NoParams> {
+class DeleteAccount implements UseCase<Unit, String> {
   const DeleteAccount(this._repo);
   final AuthRepository _repo;
 
   @override
-  Future<Result<Unit>> call(NoParams params) => _repo.deleteAccount();
+  Future<Result<Unit>> call(String password) => _repo.deleteAccount(password);
 }
 
 class CheckIsAdmin implements UseCase<bool, NoParams> {

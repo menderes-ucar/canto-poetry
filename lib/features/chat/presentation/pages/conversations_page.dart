@@ -8,11 +8,19 @@ import '../../../../core/utils/date_format.dart';
 import '../../../../core/widgets/avatar.dart';
 import '../../../../core/widgets/flat_card.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../cubit/conversations_cubit.dart';
+import '../delete_chat.dart';
 
 /// Mesajlar sekmesi. ConversationsCubit MainShell'den sağlanır (rozet için de gerekli).
 class ConversationsPage extends StatelessWidget {
   const ConversationsPage({super.key});
+
+  Future<void> _delete(BuildContext context, String conversationId) async {
+    final myUid = context.read<AuthCubit>().state.user?.uid;
+    if (myUid == null) return;
+    await confirmAndDeleteChat(context, conversationId, myUid);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +66,23 @@ class ConversationsPage extends StatelessWidget {
                   itemBuilder: (context, i) {
                     final c = state.items[i];
                     final accent = p.topicColor(i);
-                    return FlatCard(
+                    return Dismissible(
+                      key: ValueKey(c.id),
+                      direction: DismissDirection.endToStart,
+                      confirmDismiss: (_) async {
+                        await _delete(context, c.id);
+                        // Satır, canlı liste güncellenince kendiliğinden kalkar.
+                        return false;
+                      },
+                      background: const Padding(
+                        padding: EdgeInsetsDirectional.only(end: 32),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: Icon(Icons.delete_rounded,
+                              color: Color(0xFFFF4D6D), size: 30),
+                        ),
+                      ),
+                      child: FlatCard(
                       accent: accent,
                       margin: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                       padding: const EdgeInsets.all(12),
@@ -118,8 +142,15 @@ class ConversationsPage extends StatelessWidget {
                                 ),
                             ],
                           ),
+                          IconButton(
+                            tooltip: context.tr('delete_chat'),
+                            icon: Icon(Icons.delete_outline_rounded,
+                                color: p.textMuted),
+                            onPressed: () => _delete(context, c.id),
+                          ),
                         ],
                       ),
+                    ),
                     );
                   },
                 );

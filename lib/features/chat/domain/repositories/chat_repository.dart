@@ -5,7 +5,10 @@ import '../entities/chat_entities.dart';
 
 abstract class ChatRepository {
   Stream<List<Conversation>> watchConversations(String myUid);
-  Stream<List<ChatMessage>> watchMessages(String conversationId);
+  Stream<List<ChatMessage>> watchMessages(String conversationId, String myUid);
+
+  /// Sohbeti yalnızca [myUid] için siler; karşı tarafın mesajları kalır.
+  Future<Result<Unit>> deleteConversation(String conversationId, String myUid);
 
   /// Sohbet yoksa oluşturur, kimliğini döndürür.
   Future<Result<String>> ensureConversation({

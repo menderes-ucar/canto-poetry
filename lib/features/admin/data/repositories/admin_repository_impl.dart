@@ -27,7 +27,11 @@ class AdminRepositoryImpl implements AdminRepository {
           final m = d.data();
           return Report(
             id: d.id,
-            target: m['target'] == 'comment' ? ReportTarget.comment : ReportTarget.poem,
+            target: ReportTarget.values.firstWhere(
+              (t) => t.name == m['target'],
+              orElse: () => ReportTarget.poem,
+            ),
+            details: (m['details'] as String?) ?? '',
             poemId: (m['poemId'] as String?) ?? '',
             commentId: m['commentId'] as String?,
             reportedUserId: (m['reportedUserId'] as String?) ?? '',
@@ -42,7 +46,7 @@ class AdminRepositoryImpl implements AdminRepository {
   @override
   Future<Result<Unit>> resolveReport(Report report, {required bool deleteContent}) =>
       guard(() async {
-        if (deleteContent) {
+        if (deleteContent && report.target != ReportTarget.user) {
           final poemRef = _db.collection('poems').doc(report.poemId);
           if (report.target == ReportTarget.comment && report.commentId != null) {
             await poemRef.collection('comments').doc(report.commentId).delete();

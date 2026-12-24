@@ -21,7 +21,7 @@ abstract class AuthRepository {
   Future<Result<UserProfile>> login(String email, String password);
   Future<Result<Unit>> logout();
   Future<Result<Unit>> sendPasswordReset(String email);
-  Future<Result<Unit>> deleteAccount();
+  Future<Result<Unit>> deleteAccount(String password);
 
   /// Kimlik token'ındaki `admin` claim'ini okur.
   Future<Result<bool>> isAdmin();

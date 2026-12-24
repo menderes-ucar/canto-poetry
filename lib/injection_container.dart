@@ -21,6 +21,7 @@ import 'features/auth/presentation/cubit/auth_cubit.dart';
 import 'features/blocks/data/repositories/block_repository_impl.dart';
 import 'features/blocks/domain/repositories/block_repository.dart';
 import 'features/blocks/domain/usecases/block_usecases.dart';
+import 'features/blocks/presentation/blocked_store.dart';
 import 'features/chat/data/repositories/chat_repository_impl.dart';
 import 'features/chat/domain/repositories/chat_repository.dart';
 import 'features/chat/domain/usecases/chat_usecases.dart';
@@ -63,6 +64,7 @@ Future<void> initDependencies() async {
       () => FirebaseFunctions.instanceFor(region: AppConfig.functionsRegion),
     )
     ..registerLazySingleton(() => FlutterLocalNotificationsPlugin())
+    ..registerLazySingleton(BlockedStore.new)
     ..registerLazySingleton(
       () => NotificationService(sl(), sl(), sl(), sl(), sl()),
     )
@@ -127,6 +129,7 @@ Future<void> initDependencies() async {
     ..registerLazySingleton(() => EnsureConversation(sl()))
     ..registerLazySingleton(() => SendMessage(sl()))
     ..registerLazySingleton(() => MarkConversationRead(sl()))
+    ..registerLazySingleton(() => DeleteConversation(sl()))
     // blocks
     ..registerLazySingleton(() => BlockUser(sl()))
     ..registerLazySingleton(() => UnblockUser(sl()))

@@ -27,6 +27,11 @@ class ChatRepositoryImpl implements ChatRepository {
         final m = d.data();
         final last = (m['lastMessage'] as String?) ?? '';
         if (last.isEmpty) continue; // henüz mesaj atılmamış sohbetleri gizle
+        // "Sildiğim" sohbet, ancak yeni mesaj gelirse tekrar görünür.
+        final cleared = _clearedAt(m, myUid);
+        if (cleared != null && !tsToDate(m['lastMessageAt']).isAfter(cleared)) {
+          continue;
+        }
         final participants = List<String>.from(m['participants'] as List);
         final otherUid = participants.firstWhere((u) => u != myUid, orElse: () => myUid);
         final nicks = Map<String, dynamic>.from(
@@ -45,15 +50,27 @@ class ChatRepositoryImpl implements ChatRepository {
     });
   }
 
+  /// Kullanıcının bu sohbeti en son sildiği an (hiç silmediyse null).
+  DateTime? _clearedAt(Map<String, dynamic>? conv, String uid) {
+    final map = conv?['clearedAt'];
+    if (map is! Map || !map.containsKey(uid)) return null;
+    // Bekleyen sunucu zamanı yerelde null görünür; tsToDate "şimdi" döndürür.
+    return tsToDate(map[uid]);
+  }
+
   @override
-  Stream<List<ChatMessage>> watchMessages(String conversationId) {
-    return _convs
+  Stream<List<ChatMessage>> watchMessages(
+      String conversationId, String myUid) async* {
+    final conv = await _convs.doc(conversationId).get();
+    final cleared = _clearedAt(conv.data(), myUid);
+    yield* _convs
         .doc(conversationId)
         .collection('messages')
         .orderBy('createdAt', descending: true)
         .limit(100)
         .snapshots()
-        .map((snap) => snap.docs.map((d) {
+        .map((snap) => snap.docs
+            .map((d) {
               final m = d.data();
               return ChatMessage(
                 id: d.id,
@@ -61,8 +78,21 @@ class ChatRepositoryImpl implements ChatRepository {
                 text: (m['text'] as String?) ?? '',
                 createdAt: tsToDate(m['createdAt']),
               );
-            }).toList());
+            })
+            .where((m) => cleared == null || m.createdAt.isAfter(cleared))
+            .toList());
   }
+
+  @override
+  Future<Result<Unit>> deleteConversation(
+          String conversationId, String myUid) =>
+      guard(() async {
+        await _convs.doc(conversationId).update({
+          'clearedAt.$myUid': FieldValue.serverTimestamp(),
+          'unread.$myUid': 0,
+        });
+        return unit;
+      });
 
   @override
   Future<Result<String>> ensureConversation({

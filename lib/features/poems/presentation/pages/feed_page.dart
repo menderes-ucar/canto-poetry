@@ -12,6 +12,8 @@ import '../../../../core/widgets/state_views.dart';
 import '../../../../core/widgets/ui_helpers.dart';
 import '../../../../injection_container.dart';
 import '../../domain/entities/poem.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../blocks/presentation/blocked_store.dart';
 import '../cubit/feed_cubit.dart';
 import '../widgets/poem_tile.dart';
 
@@ -41,6 +43,8 @@ class _FeedViewState extends State<_FeedView> {
   @override
   void initState() {
     super.initState();
+    final uid = context.read<AuthCubit>().state.user?.uid;
+    if (uid != null) sl<BlockedStore>().load(uid);
     _scroll.addListener(() {
       if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 400) {
         context.read<FeedCubit>().loadMore();
@@ -66,7 +70,10 @@ class _FeedViewState extends State<_FeedView> {
               _Header(),
               const _Filters(),
               Expanded(
-                child: BlocBuilder<FeedCubit, FeedState>(
+                child: ValueListenableBuilder<Set<String>>(
+                  valueListenable: sl<BlockedStore>(),
+                  builder: (context, blocked, _) =>
+                      BlocBuilder<FeedCubit, FeedState>(
                   builder: (context, state) {
                     switch (state.status) {
                       case FeedStatus.loading:
@@ -77,7 +84,19 @@ class _FeedViewState extends State<_FeedView> {
                           onRetry: () => context.read<FeedCubit>().load(),
                         );
                       case FeedStatus.ready:
-                        if (state.poems.isEmpty) {
+                        final poems = state.poems
+                            .where((e) => !blocked.contains(e.authorId))
+                            .toList();
+                        if (poems.isEmpty) {
+                          // Sayfanın tamamı engellenen kişilerdense sonrakini getir.
+                          if (state.hasMore) {
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (context.mounted) {
+                                context.read<FeedCubit>().loadMore();
+                              }
+                            });
+                            return const LoadingView();
+                          }
                           return EmptyView(text: context.tr('no_poems'));
                         }
                         final top = state.filter.sort == PoemSort.top;
@@ -91,15 +110,15 @@ class _FeedViewState extends State<_FeedView> {
                               top: 8,
                               bottom: MediaQuery.paddingOf(context).bottom + 96,
                             ),
-                            itemCount: state.poems.length + (state.loadingMore ? 1 : 0),
+                            itemCount: poems.length + (state.loadingMore ? 1 : 0),
                             itemBuilder: (context, i) {
-                              if (i >= state.poems.length) {
+                              if (i >= poems.length) {
                                 return const Padding(
                                   padding: EdgeInsets.all(16),
                                   child: LoadingView(),
                                 );
                               }
-                              final poem = state.poems[i];
+                              final poem = poems[i];
                               return PoemTile(
                                 key: ValueKey(poem.id),
                                 poem: poem,
@@ -111,6 +130,7 @@ class _FeedViewState extends State<_FeedView> {
                         );
                     }
                   },
+                ),
                 ),
               ),
             ],

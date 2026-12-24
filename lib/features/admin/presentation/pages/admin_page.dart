@@ -115,9 +115,11 @@ class _ReportsTabState extends State<_ReportsTab> {
                 Row(
                   children: [
                     Icon(
-                      r.target == ReportTarget.comment
-                          ? Icons.chat_bubble_rounded
-                          : Icons.article_rounded,
+                      switch (r.target) {
+                        ReportTarget.comment => Icons.chat_bubble_rounded,
+                        ReportTarget.poem => Icons.article_rounded,
+                        ReportTarget.user => Icons.person_rounded,
+                      },
                       size: 18,
                     ),
                     const SizedBox(width: 8),
@@ -130,6 +132,11 @@ class _ReportsTabState extends State<_ReportsTab> {
                   ],
                 ),
                 const SizedBox(height: 8),
+                if (r.details.isNotEmpty) ...[
+                  Text(r.details,
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                ],
                 Text(r.snippet, maxLines: 6, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 12),
                 Wrap(
@@ -137,13 +144,18 @@ class _ReportsTabState extends State<_ReportsTab> {
                   runSpacing: 4,
                   children: [
                     TextButton(
-                      onPressed: () => context.push('/poem/${r.poemId}'),
+                      onPressed: () => context.push(
+                        r.target == ReportTarget.user
+                            ? '/user/${r.reportedUserId}'
+                            : '/poem/${r.poemId}',
+                      ),
                       child: Text(context.tr('view')),
                     ),
                     TextButton(
                       onPressed: () => _resolve(r, deleteContent: false),
                       child: Text(context.tr('dismiss')),
                     ),
+                    if (r.target != ReportTarget.user)
                     TextButton(
                       onPressed: () => _resolve(r, deleteContent: true),
                       child: Text(

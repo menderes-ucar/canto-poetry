@@ -213,6 +213,13 @@ class NotificationService {
         return;
       }
 
+      // iOS: APNs token'ı gelmeden FCM çağrıları hata verir. Gelmediyse
+      // bir sonraki açılışta / onTokenRefresh ile tekrar denenir.
+      if (!await _waitForApnsToken()) {
+        debugPrint('APNs token henüz alınamadı.');
+        return;
+      }
+
       final newTopic = 'daily_$lang';
 
       if (oldTopic != null && oldTopic != newTopic) {
@@ -254,6 +261,15 @@ class NotificationService {
 
     await applyPreferences(lang: lang, enabled: true);
     return true;
+  }
+
+  Future<bool> _waitForApnsToken() async {
+    if (!Platform.isIOS) return true;
+    for (var i = 0; i < 20; i++) {
+      if (await _messaging.getAPNSToken() != null) return true;
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    return false;
   }
 
   Future<void> _removeCurrentToken(String uid) async {

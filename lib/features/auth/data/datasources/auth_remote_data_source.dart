@@ -104,7 +104,18 @@ class AuthRemoteDataSource {
   Future<void> sendPasswordReset(String email) =>
       _auth.sendPasswordResetEmail(email: email.trim());
 
-  Future<void> deleteAccount() async {
+  /// Önce şifre ile kimlik doğrulanır, sonra Cloud Function tüm veriyi ve
+  /// Auth hesabını siler.
+  Future<void> deleteAccount(String password) async {
+    final user = _auth.currentUser;
+    final email = user?.email;
+    if (user == null || email == null) {
+      throw const Failure(FailureCode.permission);
+    }
+    await user.reauthenticateWithCredential(
+      EmailAuthProvider.credential(email: email, password: password),
+    );
+    await user.getIdToken(true);
     await _functions.httpsCallable('deleteMyAccount').call<void>();
     await _auth.signOut();
   }

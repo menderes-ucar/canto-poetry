@@ -185,8 +185,8 @@ class AuthCubit extends Cubit<AuthState> {
     // Auth akışı unauthenticated durumunu yayar.
   }
 
-  Future<Failure?> deleteAccount() async {
-    final r = await _delete(const NoParams());
+  Future<Failure?> deleteAccount(String password) async {
+    final r = await _delete(password);
     return r.fold((f) => f, (_) => null);
   }
 

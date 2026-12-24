@@ -15,7 +15,9 @@ import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../blocks/domain/repositories/block_repository.dart';
 import '../../../blocks/domain/usecases/block_usecases.dart';
 import '../../domain/usecases/chat_usecases.dart';
+import '../../../blocks/presentation/user_actions_menu.dart';
 import '../cubit/chat_cubit.dart';
+import '../delete_chat.dart';
 
 class ChatPage extends StatelessWidget {
   const ChatPage({
@@ -76,28 +78,21 @@ class _ChatViewState extends State<_ChatView> {
     r.fold((_) {}, (s) => setState(() => _block = s));
   }
 
-  Future<void> _toggleBlock() async {
-    final params = BlockPairParams(widget.myUid, widget.otherUid);
-    if (!_block.blockedByMe) {
-      final ok = await confirmDialog(
-        context,
-        message: context.tr('block_confirm'),
-        confirmLabel: context.tr('block_user'),
-      );
-      if (!ok || !mounted) return;
-    }
-    final r = _block.blockedByMe
-        ? await sl<UnblockUser>()(params)
-        : await sl<BlockUser>()(params);
-    if (!mounted) return;
-    r.fold(
-      (f) => showSnack(context, failureText(context, f)),
-      (_) {
-        final nowBlocked = !_block.blockedByMe;
-        setState(() => _block = BlockStatus(blockedByMe: nowBlocked, blockedMe: _block.blockedMe));
-        showSnack(context, context.tr(nowBlocked ? 'user_blocked' : 'user_unblocked'));
-      },
-    );
+  /// Şikayete kanıt olarak karşı tarafın son mesajları (en fazla 200 karakter
+  /// depo katmanında kırpılır).
+  String _evidence() => context
+      .read<ChatCubit>()
+      .state
+      .messages
+      .where((m) => m.senderId == widget.otherUid)
+      .take(5)
+      .map((m) => m.text)
+      .join('\n');
+
+  Future<void> _deleteChat() async {
+    final id = context.read<ChatCubit>().conversationId;
+    final ok = await confirmAndDeleteChat(context, id, widget.myUid);
+    if (ok && mounted) context.pop();
   }
 
   @override
@@ -147,14 +142,14 @@ class _ChatViewState extends State<_ChatView> {
                   ),
                 ),
                 const Spacer(),
-                PopupMenuButton<String>(
-                  onSelected: (_) => _toggleBlock(),
-                  itemBuilder: (ctx) => [
-                    PopupMenuItem(
-                      value: 'block',
-                      child: Text(ctx.tr(_block.blockedByMe ? 'unblock_user' : 'block_user')),
-                    ),
-                  ],
+                UserActionsMenu(
+                  myUid: widget.myUid,
+                  otherUid: widget.otherUid,
+                  block: _block,
+                  onBlockChanged: (b) => setState(() => _block = b),
+                  reportSnippet: _evidence,
+                  conversationId: context.read<ChatCubit>().conversationId,
+                  onDeleteChat: _deleteChat,
                 ),
               ],
             ),

@@ -15,6 +15,7 @@ import '../../../../core/widgets/ui_helpers.dart';
 import '../../../../injection_container.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../comments/domain/usecases/comment_usecases.dart';
+import '../../../blocks/presentation/blocked_store.dart';
 import '../../../comments/presentation/cubit/comments_cubit.dart';
 import '../../../reports/domain/entities/report.dart';
 import '../../../reports/presentation/report_sheet.dart';
@@ -159,19 +160,23 @@ class _CommentList extends StatelessWidget {
     final auth = context.read<AuthCubit>().state;
     return BlocBuilder<CommentsCubit, CommentsState>(
       builder: (context, state) {
+        final blocked = sl<BlockedStore>().value;
+        final comments = state.comments
+            .where((c) => !blocked.contains(c.authorId))
+            .toList();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
               child: Text(
-                '${context.tr('comments')} (${state.comments.length})',
+                '${context.tr('comments')} (${comments.length})',
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
               ),
             ),
             if (state.loading)
               const Padding(padding: EdgeInsets.all(24), child: LoadingView())
-            else if (state.comments.isEmpty)
+            else if (comments.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(24),
                 child: Center(
@@ -179,7 +184,7 @@ class _CommentList extends StatelessWidget {
                 ),
               )
             else
-              for (final c in state.comments)
+              for (final c in comments)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
                   child: Row(

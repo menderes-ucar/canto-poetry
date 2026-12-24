@@ -12,6 +12,9 @@ import '../../../../core/widgets/state_views.dart';
 import '../../../../core/widgets/ui_helpers.dart';
 import '../../../../injection_container.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../blocks/domain/repositories/block_repository.dart';
+import '../../../blocks/domain/usecases/block_usecases.dart';
+import '../../../blocks/presentation/user_actions_menu.dart';
 import '../../../chat/domain/entities/chat_entities.dart';
 import '../../../chat/domain/usecases/chat_usecases.dart';
 import '../../../poems/domain/entities/poem.dart';
@@ -36,17 +39,47 @@ class MyProfileTab extends StatelessWidget {
 }
 
 /// Başka bir kullanıcının profili (tam sayfa).
-class UserProfilePage extends StatelessWidget {
+class UserProfilePage extends StatefulWidget {
   const UserProfilePage({super.key, required this.uid});
 
   final String uid;
+
+  @override
+  State<UserProfilePage> createState() => _UserProfilePageState();
+}
+
+class _UserProfilePageState extends State<UserProfilePage> {
+  BlockStatus _block = const BlockStatus();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBlock();
+  }
+
+  Future<void> _loadBlock() async {
+    final me = context.read<AuthCubit>().state.user?.uid;
+    if (me == null || me == widget.uid) return;
+    final r = await sl<GetBlockStatus>()(BlockPairParams(me, widget.uid));
+    if (!mounted) return;
+    r.fold((_) {}, (s) => setState(() => _block = s));
+  }
 
   @override
   Widget build(BuildContext context) {
     final me = context.read<AuthCubit>().state.user?.uid;
     return AppScaffold(
       title: '',
-      body: ProfileView(uid: uid, isMe: me == uid),
+      actions: [
+        if (me != null && me != widget.uid)
+          UserActionsMenu(
+            myUid: me,
+            otherUid: widget.uid,
+            block: _block,
+            onBlockChanged: (b) => setState(() => _block = b),
+          ),
+      ],
+      body: ProfileView(uid: widget.uid, isMe: me == widget.uid),
     );
   }
 }

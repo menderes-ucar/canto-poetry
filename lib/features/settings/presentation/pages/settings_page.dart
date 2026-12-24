@@ -17,6 +17,7 @@ import '../../../../core/widgets/ui_helpers.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../cubit/settings_cubit.dart';
 import '../widgets/theme_picker.dart';
+import '../../../blocks/presentation/pages/blocked_users_page.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -98,10 +99,11 @@ class SettingsPage extends StatelessWidget {
       confirmLabel: context.tr('delete_account'),
     );
     if (!ok || !context.mounted) return;
-    final failure = await context.read<AuthCubit>().deleteAccount();
-    if (failure != null && context.mounted) {
-      showSnack(context, failureText(context, failure));
-    }
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const _DeleteAccountDialog(),
+    );
   }
 
   @override
@@ -180,6 +182,20 @@ class SettingsPage extends StatelessWidget {
               );
             },
           ),
+          FlatCard(
+            accent: p.accent3,
+            padding: EdgeInsets.zero,
+            child: ListTile(
+              leading: Icon(Icons.block_rounded, color: p.accent),
+              title: Text(context.tr('blocked_users'),
+                  style: const TextStyle(fontWeight: FontWeight.w800)),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(context, rootNavigator: true).push(
+                MaterialPageRoute<void>(
+                    builder: (_) => const BlockedUsersPage()),
+              ),
+            ),
+          ),
           if (auth.isAdmin)
             FlatCard(
               accent: p.accent,
@@ -249,6 +265,100 @@ class SettingsPage extends StatelessWidget {
                   onTap: () => _deleteAccount(context),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Hesap silmeden önce şifreyi ister ve işlem sürerken bekleme gösterir.
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _password = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_busy) return;
+    if (_password.text.isEmpty) {
+      setState(() => _error = context.tr('err_required'));
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final auth = context.read<AuthCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context);
+    final done = context.tr('account_deleted');
+
+    final failure = await auth.deleteAccount(_password.text);
+    if (failure == null) {
+      messenger.showSnackBar(SnackBar(content: Text(done)));
+      if (mounted && (route?.isCurrent ?? false)) navigator.pop();
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _error = failureText(context, failure);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !_busy,
+      child: AlertDialog(
+        title: Text(context.tr('delete_account')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(context.tr('delete_account_password')),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _password,
+              obscureText: true,
+              enabled: !_busy,
+              onSubmitted: (_) => _submit(),
+              decoration: InputDecoration(
+                labelText: context.tr('password'),
+                errorText: _error,
+                errorMaxLines: 3,
+              ),
+            ),
+            if (_busy) ...[
+              const SizedBox(height: 16),
+              const CircularProgressIndicator(),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: _busy ? null : () => Navigator.pop(context),
+            child: Text(context.tr('cancel')),
+          ),
+          TextButton(
+            onPressed: _busy ? null : _submit,
+            child: Text(
+              context.tr('delete_account'),
+              style: const TextStyle(color: Color(0xFFFF4D6D)),
             ),
           ),
         ],

@@ -15,12 +15,16 @@ class ReportRepositoryImpl implements ReportRepository {
   Future<Result<Unit>> submit(NewReport r) => guard(() async {
         // Aynı kullanıcı aynı içeriği tekrar şikayet edemesin diye belirgin kimlik.
         // İkinci deneme kurallarca reddedilir; kullanıcı açısından "zaten bildirildi" = başarı.
-        final id = '${r.reporterId}_${r.commentId ?? r.poemId}';
+        // Kullanıcı şikayeti ise her olay ayrı kayıt olabilir.
+        final isUser = r.target == ReportTarget.user;
+        final id = isUser
+            ? '${r.reporterId}_user_${r.reportedUserId}_${DateTime.now().millisecondsSinceEpoch}'
+            : '${r.reporterId}_${r.commentId ?? r.poemId}';
         final ref = _db.collection('reports').doc(id);
         try {
           await _submitDoc(ref, r);
         } on FirebaseException catch (e) {
-          if (e.code != 'permission-denied') rethrow;
+          if (isUser || e.code != 'permission-denied') rethrow;
         }
         return unit;
       });
@@ -36,5 +40,7 @@ class ReportRepositoryImpl implements ReportRepository {
           'snippet': r.snippet.length > 200 ? r.snippet.substring(0, 200) : r.snippet,
           'status': 'open',
           'createdAt': FieldValue.serverTimestamp(),
+          if (r.target == ReportTarget.user) 'details': r.details,
+          if (r.conversationId != null) 'conversationId': r.conversationId,
         });
 }

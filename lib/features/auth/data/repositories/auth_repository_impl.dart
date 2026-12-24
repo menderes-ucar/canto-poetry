@@ -55,8 +55,8 @@ class AuthRepositoryImpl implements AuthRepository {
       });
 
   @override
-  Future<Result<Unit>> deleteAccount() => guard(() async {
-        await _remote.deleteAccount();
+  Future<Result<Unit>> deleteAccount(String password) => guard(() async {
+        await _remote.deleteAccount(password);
         await _push.unregister();
         return unit;
       });

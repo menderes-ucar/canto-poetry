@@ -28,7 +28,7 @@ class ChatCubit extends Cubit<ChatState> {
   })  : _send = send,
         _markRead = markRead,
         super(const ChatState()) {
-    _sub = watch(conversationId).listen((list) {
+    _sub = watch(conversationId, myUid).listen((list) {
       emit(ChatState(messages: list, loading: false));
       // Ekran açıkken gelen mesajlar da okunmuş sayılır.
       _markRead(MarkReadParams(conversationId, myUid));

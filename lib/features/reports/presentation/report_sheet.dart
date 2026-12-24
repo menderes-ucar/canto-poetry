@@ -29,7 +29,7 @@ Future<void> showReportSheet(
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
             ),
           ),
-          for (final r in ReportReason.values)
+          for (final r in ReportReason.content)
             ListTile(
               title: Text(ctx.tr(r.l10nKey), style: const TextStyle(fontWeight: FontWeight.w700)),
               trailing: const Icon(Icons.chevron_right_rounded),

@@ -15,8 +15,16 @@ class WatchMessages {
   const WatchMessages(this._repo);
   final ChatRepository _repo;
 
-  Stream<List<ChatMessage>> call(String conversationId) =>
-      _repo.watchMessages(conversationId);
+  Stream<List<ChatMessage>> call(String conversationId, String myUid) =>
+      _repo.watchMessages(conversationId, myUid);
+}
+
+class DeleteConversation {
+  const DeleteConversation(this._repo);
+  final ChatRepository _repo;
+
+  Future<Result<Unit>> call(String conversationId, String myUid) =>
+      _repo.deleteConversation(conversationId, myUid);
 }
 
 class EnsureConversationParams {

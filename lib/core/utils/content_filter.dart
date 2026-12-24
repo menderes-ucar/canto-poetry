@@ -12,57 +12,57 @@ class ContentFilter {
 
   static const Set<String> blockedWords = {
     // tr
-    'amk', 'aq', 'orospu', 'orospu çocuğu', 'orospucocugu', 'piç', 'pic', 'siktir', 'sikik',
-    'yarrak', 'yarram', 'amına', 'amina', 'amcık', 'amcik', 'göt', 'got', 'götveren', 'gotveren',
+    'amk', 'aq', 'orospu', 'orospu çocuğu', 'orospucocugu', 'piç', 'siktir', 'sikik',
+    'yarrak', 'yarram', 'amına', 'amina', 'amcık', 'amcik', 'göt', 'götveren', 'gotveren',
     'ibne', 'puşt', 'pust', 'şerefsiz', 'serefsiz', 'kahpe', 'dalyarak', 'pezevenk', 'sürtük',
-    'surtuk', 'sikim', 'sikeyim', 'taşak', 'tasak', 'daşak', 'dasak', 'sik', 'am', 'yavşak',
+    'surtuk', 'sikim', 'sikeyim', 'taşak', 'tasak', 'daşak', 'dasak', 'yavşak',
     'yavsak', 'kaltak', 'haysiyetsiz', 'şrefsiz', 'gavat', 'sikiş', 'sikis', 'ananı', 'anani',
-    'bacını', 'bacini', 'sülaleni', 'sulaleni', 'bok', 'boktan', 'oç', 'oc', 'mk', 'sg',
+    'bacını', 'bacini', 'sülaleni', 'sulaleni', 'boktan', 'mk',
     // en
     'fuck', 'fucking', 'fucker', 'fucked', 'motherfucker', 'shit', 'shitty', 'bullshit', 'bitch',
     'bitches', 'asshole', 'arsehole', 'bastard', 'cunt', 'dick', 'cock', 'pussy', 'nigger',
     'nigga', 'faggot', 'fag', 'whore', 'slut', 'retard', 'retarded', 'twat', 'wanker', 'prick',
-    'douche', 'douchebag', 'dumbass', 'jackass', 'skank', 'slag', 'bollocks', 'bugger', 'tit',
+    'douche', 'douchebag', 'dumbass', 'jackass', 'skank', 'bollocks', 'bugger',
     'tits', 'boobs', 'blowjob', 'handjob', 'cum', 'jizz',
     // es
     'puta', 'puto', 'mierda', 'cabron', 'cabrón', 'pendejo', 'pendeja', 'chingar', 'chingada',
-    'verga', 'cojones', 'gilipollas', 'hostia', 'zorra', 'maricon', 'maricón', 'culero',
+    'verga', 'cojones', 'gilipollas', 'zorra', 'maricon', 'maricón', 'culero',
     'culera', 'idiota', 'imbecil', 'imbécil', 'joder', 'carajo', 'pinche', 'huevon', 'huevón',
     // de
     'scheisse', 'scheiße', 'fotze', 'arschloch', 'wichser', 'hurensohn', 'ficken', 'schlampe',
-    'missgeburt', 'vollidiot', 'drecksack', 'schwuchtel', 'miststück', 'verdammt', 'penner',
+    'missgeburt', 'vollidiot', 'drecksack', 'schwuchtel', 'miststück', 'verdammt',
     // fr
     'putain', 'merde', 'connard', 'connasse', 'salope', 'enculé', 'encule', 'fils de pute',
-    'nique', 'niquer', 'bite', 'couilles', 'batard', 'bâtard', 'pd', 'fdp', 'con', 'conne',
+    'nique', 'niquer', 'couilles', 'batard', 'bâtard', 'fdp',
     'branleur', 'foutre', 'bordel', 'chier',
     // it
-    'cazzo', 'stronzo', 'stronza', 'vaffanculo', 'puttana', 'merda', 'troia', 'figa', 'fica',
+    'cazzo', 'stronzo', 'stronza', 'vaffanculo', 'puttana', 'merda', 'troia', 'figa',
     'coglione', 'coglioni', 'bastardo', 'frocio', 'minchia',  'deficiente', 'rompicoglioni',
     // pt
     'porra', 'caralho', 'arrombado', 'buceta',  'viado', 'bicha',
-    'corno', 'desgraçado', 'cacete', 'cuzao', 'cuzão', 'babaca', 'otario', 'otário',
+    'desgraçado', 'cacete', 'cuzao', 'cuzão', 'babaca', 'otario', 'otário',
     // ru
     'blyat', 'блять', 'blyad', 'блядь', 'suka', 'сука', 'pidor', 'пидор', 'pidoras', 'пидорас',
     'huy', 'хуй', 'hui', 'pizda', 'пизда', 'mudak', 'мудак', 'ebat', 'ебать', 'eblan', 'еблан',
-    'zalupa', 'залупа', 'govno', 'говно', 'durak', 'дурак',
+    'zalupa', 'залупа', 'govno', 'говно', 'дурак',
     // ar
-    'kuss', 'kus', 'sharmouta', 'sharmuta', 'kalb', 'ibn al kalb', 'khara', 'zamel', 'manyak',
-    'ahbal', 'kosomak', 'ayre', 'ibn sharmouta', 'شرموطة', 'كلب', 'خرا', 'منيك', 'عاهرة', 'قحبة',
+    'kuss', 'sharmouta', 'sharmuta', 'ibn al kalb', 'khara', 'zamel', 'manyak',
+    'ahbal', 'kosomak', 'ibn sharmouta', 'شرموطة', 'كلب', 'خرا', 'منيك', 'عاهرة', 'قحبة',
     // nl
-    'kut', 'klootzak', 'hoer', 'lul', 'tering', 'godverdomme', 'kanker', 'flikker', 'eikel',
+    'klootzak', 'hoer', 'tering', 'godverdomme', 'kanker', 'flikker', 'eikel',
     // pl
-    'kurwa', 'chuj', 'pierdol', 'pierdolić', 'jebany', 'jebać', 'skurwysyn', 'cipa', 'dupa',
+    'kurwa', 'chuj', 'pierdol', 'pierdolić', 'jebany', 'jebać', 'skurwysyn', 'cipa',
      'debil', 'ciota',
     // sv / no / da
-    'fan', 'jävla', 'javla', 'fitta', 'kuk', 'knulla', 'hora', 'skit', 'faen', 'fitte', 'kusse',
-    'lort', 'røvhul', 'kneppe',
+    'jävla', 'javla', 'fitta', 'knulla', 'faen', 'fitte', 'kusse',
+    'røvhul', 'kneppe',
     // ja
-    'kuso', 'shine', 'baka', 'aho', 'yarou', 'chikusho', 'クソ', '死ね', 'バカ', 'アホ', '野郎',
+    'kuso', 'baka', 'yarou', 'chikusho', 'クソ', '死ね', 'バカ', 'アホ', '野郎',
     // ko
-    'ssibal', 'shibal', 'sibal', 'byeongsin', 'gaesaekki', 'jot', '씨발', '시발', '병신', '개새끼',
+    'ssibal', 'shibal', 'sibal', 'byeongsin', 'gaesaekki', '씨발', '시발', '병신', '개새끼',
     '좆', '꺼져',
     // zh
-    'caonima', 'shabi', 'sb', 'niubi', 'jiba', 'cao', '操你妈', '傻逼', '煞笔', '滚', '鸡巴',
+    'caonima', 'shabi', 'niubi', 'jiba', '操你妈', '傻逼', '煞笔', '滚', '鸡巴',
   };
 
   static final RegExp _split = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
